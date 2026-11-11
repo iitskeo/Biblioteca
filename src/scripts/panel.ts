@@ -623,6 +623,30 @@ ui.copiarLink.addEventListener('click', async () => {
 
 const fechaCorta = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
+// Baja el video original (el de la web pública no se puede descargar). Va con la clave del panel.
+async function descargar(e: Entrada, b: HTMLButtonElement) {
+  b.disabled = true;
+  b.textContent = 'Descargando…';
+  try {
+    const res = await fetch(`/api/descargas/${e.video}`, { headers: { authorization: `Bearer ${clave}` } });
+    if (!res.ok) throw new Error(String(res.status));
+    const url = URL.createObjectURL(await res.blob());
+    const a = document.createElement('a');
+    const nombre = e.titulo.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '');
+    a.href = url;
+    a.download = `${nombre || e.id}.${e.video.split('.').pop()}`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    b.textContent = 'Listo';
+  } catch {
+    b.textContent = 'No se pudo';
+  }
+  setTimeout(() => {
+    b.disabled = false;
+    b.textContent = 'Descargar';
+  }, 2000);
+}
+
 function boton(texto: string, alClic: (b: HTMLButtonElement) => void) {
   const b = document.createElement('button');
   b.type = 'button';
@@ -681,6 +705,7 @@ function pintarLista() {
           b.textContent = ok ? 'Copiado' : 'No se pudo';
           setTimeout(() => (b.textContent = 'Copiar link'), 1500);
         }),
+        boton('Descargar', (b) => descargar(e, b)),
         boton('Editar', () => editar(e)),
         boton('Borrar', async (b) => {
           // Dos toques para borrar, sin ventanas emergentes.

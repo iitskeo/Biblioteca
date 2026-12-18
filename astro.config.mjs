@@ -4,8 +4,8 @@ import cloudflare from '@astrojs/cloudflare';
 
 export default defineConfig({
   // Dominio público. Se usa para las vistas previas al compartir (og:image).
-  // Cámbialo cuando conectes tu dominio propio en Cloudflare.
-  site: process.env.SITE_URL || 'https://biblioteca.kene00vargas.workers.dev',
+  // Dominio propio: biblioteca.itskeo.com (se conecta en Cloudflare, Workers & Pages → biblioteca → Settings → Domains).
+  site: process.env.SITE_URL || 'https://biblioteca.itskeo.com',
   // Las páginas leen los prompts de D1 en cada visita: lo que subes en /panel aparece al instante.
   output: 'server',
   adapter: cloudflare({ imageService: 'passthrough' }),

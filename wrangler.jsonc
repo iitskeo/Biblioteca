@@ -20,5 +20,7 @@
       "bucket_name": "biblioteca-media"
     }
   ],
+  // Dominio propio: Cloudflare crea el DNS y el certificado al desplegar (itskeo.com debe estar en esta cuenta).
+  "routes": [{ "pattern": "biblioteca.itskeo.com", "custom_domain": true }],
   "observability": { "enabled": true }
 }

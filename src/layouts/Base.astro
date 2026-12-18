@@ -79,9 +79,8 @@ const anio = new Date().getFullYear();
           <span>{HANDLE}</span>
         </a>
       </div>
+      {!privada && <BannerPlus />}
     </header>
-
-    {!privada && <BannerPlus />}
 
     <main id="contenido">
       <slot />

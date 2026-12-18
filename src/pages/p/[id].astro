@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
+import CtaPlus from '../../components/CtaPlus.astro';
 import { obtener, vecinos as buscarVecinos, type Entrada } from '../../lib/db';
 import { aspecto, esHorizontal, fecha, media, vtName } from '../../lib/site';
 
@@ -106,6 +107,8 @@ const descripcion = `${herramientas.length ? `${herramientas.join(' + ')}. ` : '
           </a>
         )
       }
+
+      <CtaPlus />
     </div>
   </article>
 

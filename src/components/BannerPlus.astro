@@ -1,42 +1,33 @@
 ---
 import Icon from './Icon.astro';
-import { PLUS_FIN, PLUS_PRECIO, PLUS_URL } from '../lib/site';
+import { PLUS_PRECIO, PLUS_URL } from '../lib/site';
 ---
 
-<aside class="plus" data-plus={PLUS_FIN} aria-label="Comunidad Plus" hidden>
+<!-- Va dentro de la cabecera fija: barra y banner se quedan pegados arriba al hacer scroll. -->
+<aside class="plus" aria-label="Comunidad Plus">
   <div class="wrap plus__fila">
-    <!-- Antes del cierre: oferta con cuenta regresiva. Después: invitación permanente al precio normal. -->
-    <p class="plus__texto" data-oferta>
-      <strong>Únete a Plus por $5 al mes, de por vida.</strong>
-      <span>Tiempo limitado: en noviembre sube a $12.99 al mes. Quien entre antes del 1 de noviembre se queda en $5 al mes para siempre.</span>
-    </p>
-    <p class="plus__texto" data-normal hidden>
+    <p class="plus__texto">
       <strong>Únete a la comunidad Plus por {PLUS_PRECIO} al mes.</strong>
       <span>Crea con IA junto a la comunidad de itskeo, aprende más rápido y no te quedes solo con los prompts.</span>
     </p>
-    <div class="plus__der">
-      <p class="plus__reloj mono" role="timer" aria-label="Tiempo restante" data-oferta>
-        <span><b data-d>00</b>d</span><span><b data-h>00</b>h</span><span><b data-m>00</b>m</span><span><b data-s>00</b>s</span>
-      </p>
-      <a class="btn btn--primario" href={PLUS_URL} target="_blank" rel="noopener">
-        Unirme a Plus
-        <Icon name="arrowUpRight" />
-      </a>
-    </div>
+    <a class="btn btn--primario plus__btn" href={PLUS_URL} target="_blank" rel="noopener">
+      Unirme a Plus
+      <Icon name="arrowUpRight" />
+    </a>
   </div>
 </aside>
 
 <style>
   .plus {
-    /* Por encima de la portada, que sube 64px bajo la barra y si no tapa el botón. */
-    position: relative;
-    z-index: 11;
-    border-bottom: 1px solid var(--line);
-    background: color-mix(in oklab, var(--accent) 10%, var(--bg));
+    background: linear-gradient(
+      100deg,
+      color-mix(in oklab, var(--accent) 22%, var(--bg)),
+      color-mix(in oklab, var(--accent) 9%, var(--bg))
+    );
+    border-top: 1px solid color-mix(in oklab, var(--line) 55%, transparent);
   }
   .plus__fila {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px 24px;
@@ -44,79 +35,42 @@ import { PLUS_FIN, PLUS_PRECIO, PLUS_URL } from '../lib/site';
   }
   .plus__texto {
     margin: 0;
-    flex: 1 1 320px;
-    font-size: 0.9375rem;
-    line-height: 1.4;
+    min-width: 0;
+    line-height: 1.25;
   }
   .plus__texto strong {
     display: block;
     font-family: var(--display);
-    font-weight: 650;
-    letter-spacing: -0.02em;
+    font-size: clamp(1.0625rem, 2.6vw, 1.625rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
   }
   .plus__texto span {
+    display: block;
+    margin-top: 2px;
     color: var(--muted);
-    font-size: 0.875rem;
+    font-size: clamp(0.875rem, 1.6vw, 1rem);
   }
-  .plus__der {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 16px;
-  }
-  .plus__reloj {
-    margin: 0;
-    display: flex;
-    gap: 10px;
-    font-size: 0.8125rem;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-  }
-  .plus__reloj b {
-    color: var(--text);
-    font-size: 1.125rem;
+  .plus__btn {
+    flex: none;
+    height: 52px;
+    padding-inline: 26px;
+    font-size: 1rem;
     font-weight: 600;
   }
-  .plus--normal {
-    background: linear-gradient(
-      100deg,
-      color-mix(in oklab, var(--accent) 16%, var(--bg)),
-      color-mix(in oklab, var(--accent) 6%, var(--bg))
-    );
-  }
-  .plus [hidden] {
-    display: none;
-  }
-</style>
-
-<script>
-  const banner = document.querySelector<HTMLElement>('[data-plus]');
-  if (banner) {
-    const fin = new Date(banner.dataset.plus!).getTime();
-    const campo = (k: string) => banner.querySelector<HTMLElement>(`[data-${k}]`)!;
-    const [d, h, m, s] = ['d', 'h', 'm', 's'].map(campo);
-    const dos = (n: number) => String(n).padStart(2, '0');
-    const modo = (oferta: boolean) => {
-      banner.querySelectorAll<HTMLElement>('[data-oferta]').forEach((e) => (e.hidden = !oferta));
-      banner.querySelectorAll<HTMLElement>('[data-normal]').forEach((e) => (e.hidden = oferta));
-      banner.classList.toggle('plus--normal', !oferta);
-    };
-    const pintar = () => {
-      const t = Math.max(0, fin - Date.now());
-      if (t === 0) {
-        modo(false);
-        return false;
-      }
-      d.textContent = dos(Math.floor(t / 864e5));
-      h.textContent = dos(Math.floor(t / 36e5) % 24);
-      m.textContent = dos(Math.floor(t / 6e4) % 60);
-      s.textContent = dos(Math.floor(t / 1e3) % 60);
-      return true;
-    };
-    const vivo = pintar();
-    banner.hidden = false;
-    if (vivo) {
-      const id = setInterval(() => pintar() || clearInterval(id), 1000);
+  /* En el celular la cabecera fija no puede comerse la pantalla: solo título y botón. */
+  @media (max-width: 640px) {
+    .plus__fila {
+      padding-block: 8px;
+      gap: 12px;
+    }
+    .plus__texto span {
+      display: none;
+    }
+    .plus__btn {
+      height: 44px;
+      padding-inline: 16px;
+      font-size: 0.9375rem;
     }
   }
-</script>
+</style>

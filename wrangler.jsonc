@@ -21,6 +21,9 @@
     }
   ],
   // Dominio propio: Cloudflare crea el DNS y el certificado al desplegar (itskeo.com debe estar en esta cuenta).
+  // Al declarar "routes", wrangler apaga workers.dev si no se pide. Se deja activo: links viejos y embebidos
+  // que no pasan por las reglas de seguridad de itskeo.com.
+  "workers_dev": true,
   "routes": [{ "pattern": "biblioteca.itskeo.com", "custom_domain": true }],
   "observability": { "enabled": true }
 }

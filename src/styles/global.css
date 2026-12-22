@@ -11,7 +11,7 @@
 */
 
 :root {
-  color-scheme: dark light;
+  color-scheme: dark;
 
   /* Un tono por encima del negro: los videos con fondo negro se distinguen de la página. */
   --bg: #0e1311;
@@ -40,22 +40,6 @@
   --gutter: clamp(16px, 4vw, 40px);
   --max: 1320px;
   --nav-h: 64px;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: #eff3f1;
-    --bg-2: #e6ece9;
-    --surface: #f8faf9;
-    --surface-2: #dde5e1;
-    --line: #cfd9d4;
-    --text: #0f1412;
-    --muted: #55625c;
-    /* Más oscuro que en modo oscuro para que bordes y foco se distingan sobre fondo claro. */
-    --accent: #23935f;
-    --on-accent: #03170d;
-    --media-shadow: 0 40px 70px -40px rgb(15 45 30 / 0.4);
-  }
 }
 
 *,
@@ -392,5 +376,36 @@ ul {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* En celular los videos no se reproducen solos (el navegador dentro de apps como Whop o TikTok
+   los abre en pantalla completa). Se ve la portada y el toque es para el link, no para el video. */
+@media (hover: none), (pointer: coarse) {
+  .tarjeta video,
+  .reciente__media video {
+    pointer-events: none;
+  }
+  .reciente__media,
+  .player {
+    position: relative;
+  }
+  .reciente__media::after,
+  .player:has(video:paused)::after {
+    content: "\25B6";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    padding-left: 4px;
+    border-radius: 999px;
+    background: rgb(14 19 17 / 0.65);
+    color: #e8eeeb;
+    font-size: 22px;
+    pointer-events: none;
   }
 }

@@ -1,6 +1,6 @@
 // Reproducción de videos:
-//  data-play="auto"  -> se reproduce cuando entra en pantalla (hero, página de detalle)
-//  data-play="hover" -> en escritorio al pasar el mouse; en celular cuando está casi completo en pantalla
+//  data-play="auto"  -> en escritorio se reproduce al entrar en pantalla; en celular, al tocarlo
+//  data-play="hover" -> en escritorio al pasar el mouse; en celular no se reproduce (solo portada)
 // Con "reducir movimiento" activado nada se reproduce solo: se queda el poster hasta que lo pidas.
 
 // La clase "anim" la pone el <head> (ver Base.astro) cuando el movimiento está permitido.
@@ -15,8 +15,9 @@ function reproducir(v: HTMLVideoElement) {
 }
 
 function seReproduceSolo(v: HTMLVideoElement) {
-  if (reducir.matches || v.dataset.pausado) return false;
-  return v.dataset.play === 'auto' || !conMouse.matches;
+  // En celular nada arranca solo: se reproduce únicamente cuando la persona toca el video.
+  if (!conMouse.matches || reducir.matches || v.dataset.pausado) return false;
+  return v.dataset.play === 'auto';
 }
 
 // Los "auto" arrancan con un tercio visible (pueden ser más altos que la pantalla);
@@ -52,7 +53,9 @@ export function observarVideos(zona: ParentNode = document) {
       anfitrion.addEventListener('pointerleave', (e) => {
         if (e.pointerType === 'mouse') v.pause();
       });
-      anfitrion.addEventListener('focusin', () => reproducir(v));
+      anfitrion.addEventListener('focusin', () => {
+        if (conMouse.matches) reproducir(v);
+      });
       anfitrion.addEventListener('focusout', () => v.pause());
     }
   }

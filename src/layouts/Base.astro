@@ -38,10 +38,9 @@ const anio = new Date().getFullYear();
     <meta name="description" content={descripcion} />
     <link rel="canonical" href={canonica} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="color-scheme" content="dark" />
     {privada && <meta name="robots" content="noindex, nofollow" />}
-    <meta name="theme-color" content="#0e1311" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#eff3f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1311" />
 
     <meta property="og:type" content={titulo ? 'article' : 'website'} />
     <meta property="og:site_name" content={`Biblioteca de ${HANDLE}`} />

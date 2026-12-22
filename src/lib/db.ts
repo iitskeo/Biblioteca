@@ -50,9 +50,12 @@ const aEntrada = (f: Fila): Entrada => ({
 const COLUMNAS =
   'id, titulo, fecha, herramientas, prompts, notas, video, poster, formato, sonido, tiktok, borrador, portada';
 
-// El Worker se asegura de que la tabla exista (una vez por instancia), así el deploy automático
-// no depende de correr migraciones. Mantener igual a migrations/0001_entradas.sql.
-let esquema: Promise<unknown> | null = null;
+// El Worker se asegura de que la tabla exista, así el deploy automático no depende de correr
+// migraciones. Mantener igual a migrations/0001_entradas.sql.
+//
+// Entre visitas solo se comparte este booleano, nunca una promesa: en Workers, si la visita que inició
+// la consulta se cancela, su promesa no termina jamás y dejaría colgadas a todas las que la esperen.
+let esquemaListo = false;
 
 // Columnas agregadas después del primer deploy: SQLite no tiene "ADD COLUMN IF NOT EXISTS".
 const agregarColumna = (definicion: string) =>
@@ -98,11 +101,13 @@ async function prepararEsquema() {
   }
 }
 
-const listo = () =>
-  (esquema ??= prepararEsquema().catch((e) => {
-    esquema = null; // reintentar en la próxima petición
-    throw e;
-  }));
+async function listo() {
+  if (esquemaListo) return;
+  const { results } = await env.DB.prepare("SELECT name FROM pragma_table_info('entradas')").all<{ name: string }>();
+  const columnas = new Set(results.map((c) => c.name));
+  if (!columnas.has('portada') || !columnas.has('busqueda')) await prepararEsquema();
+  esquemaListo = true;
+}
 
 export async function listar({ conBorradores = false } = {}): Promise<Entrada[]> {
   await listo();
